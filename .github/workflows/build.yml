@@ -1,4 +1,4 @@
-name: Build IPA
+name: Build Simulator App
 on: [push, workflow_dispatch]
 
 jobs:
@@ -12,25 +12,28 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
-      - name: Build Unsigned App
+      - name: Build Simulator App
         run: |
           xcodebuild -project SimpleDraw.xcodeproj \
             -scheme SimpleDraw \
             -configuration Release \
-            -sdk iphoneos \
+            -sdk iphonesimulator \
+            -arch arm64 \
+            -arch x86_64 \
+            ONLY_ACTIVE_ARCH=NO \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Package IPA
+      - name: Package Simulator IPA
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/SimpleDraw.app Payload/
-          zip -r SimpleDraw.ipa Payload
+          cp -r build/Build/Products/Release-iphonesimulator/SimpleDraw.app Payload/
+          zip -r SimpleDraw-Sim.ipa Payload
 
-      - name: Upload IPA
+      - name: Upload Simulator IPA
         uses: actions/upload-artifact@v4
         with:
-          name: SimpleDraw-IPA
-          path: SimpleDraw.ipa
+          name: SimpleDraw-Sim-IPA
+          path: SimpleDraw-Sim.ipa
